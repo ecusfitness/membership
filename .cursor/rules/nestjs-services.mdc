@@ -1,0 +1,14 @@
+---
+description: NestJS microservice conventions for apps/*
+globs: apps/**/*.ts
+alwaysApply: false
+---
+
+# NestJS apps (`apps/*-service`)
+
+- **Structure**: Feature modules under `src/<domain>/`; entities in `src/entities/`; shared auth via `SharedAuthModule` and `JwtAuthGuard` from `@membership/shared`. Use `@Public()` on health and other intentionally unauthenticated routes.
+- **API**: REST + `class-validator` DTOs; keep Swagger decorators where controllers already use them.
+- **Kafka**: Inject the app’s `KafkaPublisherService` (or equivalent); `await publish(EVENT_TOPICS.<NAME>, payload)`. Consumers: one consumer group per logical subscription; handle parse errors without crashing the runner.
+- **Config**: `ConfigService` / `process.env` for `DATABASE_URL`, `JWT_SECRET`, `KAFKA_BROKERS`, `MEMBER_SERVICE_URL` (membership → member) as already used in each app.
+- **Cross-service HTTP**: Forward `Authorization` when calling member internal routes from membership-service so tenant scope stays consistent.
+- **Throttling**: `TenantThrottlerGuard` extends `ThrottlerGuard` with tenant-aware keys where already applied; keep new controllers consistent with neighbors.

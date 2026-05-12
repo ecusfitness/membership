@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: membership
+data:
+  00-init-databases.sql: |
+    CREATE DATABASE platform;
+    CREATE DATABASE members;
+    CREATE DATABASE memberships;
+    CREATE DATABASE integration;

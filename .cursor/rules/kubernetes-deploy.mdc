@@ -1,0 +1,14 @@
+---
+description: Kubernetes and Helm conventions for deploy/
+globs: deploy/**/*
+alwaysApply: false
+---
+
+# Deploy (`deploy/`)
+
+- **Kustomize**: Base lives in [`deploy/kubernetes`](deploy/kubernetes). `kubectl apply -k deploy/kubernetes` after images exist in the cluster registry (or `kind load`).
+- **Secrets**: `secretGenerator` in `kustomization.yaml` uses **in-cluster Postgres** (`postgres:5432`) plus shared dev user/password. For production, remove `postgres-*.yaml` from resources and point `DATABASE_URL_*` at managed Postgres (patches / External Secrets)—never commit real prod credentials.
+- **ConfigMap**: `membership-common` holds non-secret config (`KAFKA_BROKERS`, `MEMBER_SERVICE_URL`, etc.). Keep bootstrap DNS aligned with the Helm release name (e.g. Bitnami `fullnameOverride: membership-kafka`).
+- **Helm**: Kafka values in [`deploy/helm/kafka-bitnami-values.yaml`](deploy/helm/kafka-bitnami-values.yaml); chart APIs change between versions—verify field names when upgrading.
+- **Ingress**: Nginx annotations use regex + `rewrite-target`; path prefixes mirror `/platform`, `/members`, `/memberships`, `/integration` routing.
+- **Images**: App Deployments use `membership/<service>:latest` with **`imagePullPolicy: Never`** for local clusters (Colima/k3s): build and **`k3s ctr images import`** via [`scripts/colima-import-images.sh`](scripts/colima-import-images.sh) before pods can run. For a real registry, switch to `IfNotPresent`/`Always` and pushed tags.

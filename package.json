@@ -1,0 +1,26 @@
+{
+  "name": "membership-platform",
+  "private": true,
+  "packageManager": "pnpm@9.14.2",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "build:shared": "pnpm --filter @membership/shared build",
+    "start:platform": "pnpm --filter @membership/platform-service start:dev",
+    "start:member": "pnpm --filter @membership/member-service start:dev",
+    "start:membership": "pnpm --filter @membership/membership-service start:dev",
+    "start:integration": "pnpm --filter @membership/integration-mywellness start:dev",
+    "k8s:import-images": "bash scripts/colima-import-images.sh",
+    "k8s:apply": "bash scripts/apply-local-k8s.sh",
+    "test": "pnpm -r run test",
+    "test:integration": "pnpm -r --if-present run test:integration"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.1.19",
+    "@testcontainers/kafka": "^11.14.0",
+    "@types/jest": "^30.0.0",
+    "jest": "^30.3.0",
+    "testcontainers": "^11.14.0",
+    "ts-jest": "^29.4.9",
+    "typescript": "^5.7.2"
+  }
+}

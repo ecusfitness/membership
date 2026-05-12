@@ -1,0 +1,44 @@
+# Local K8s (Colima / kind / minikube):
+#   1) bash scripts/dev-up.sh   ← does everything below automatically
+#
+#   Manual steps (if needed):
+#   a) colima start --kubernetes && docker context use colima
+#   b) bash scripts/colima-import-images.sh   # build + load app images into k3s
+#   c) kubectl apply -k deploy/kubernetes     # applies Kafka, Postgres, all services
+#   d) kubectl -n membership rollout status deploy/platform-service
+#
+# Kafka: deployed via kafka.yaml (apache/kafka:3.8.0 — official Docker Hub image, no Helm needed).
+# Postgres: in-cluster dev instance (emptyDir). For production, remove postgres-* resources
+#   and update secretGenerator DATABASE_URL_* to point to your cloud host.
+#
+# Postgres in this bundle is an in-cluster dev instance (emptyDir). For production,
+# remove postgres-* from resources and patch secretGenerator DATABASE_URL_* to your cloud host.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: membership
+generatorOptions:
+  disableNameSuffixHash: true
+secretGenerator:
+  - name: membership-secrets
+    literals:
+      - JWT_SECRET=dev-change-me-use-long-secret
+      - DATABASE_URL_PLATFORM=postgres://membership:membership@postgres:5432/platform
+      - DATABASE_URL_MEMBER=postgres://membership:membership@postgres:5432/members
+      - DATABASE_URL_MEMBERSHIP=postgres://membership:membership@postgres:5432/memberships
+      - DATABASE_URL_INTEGRATION=postgres://membership:membership@postgres:5432/integration
+resources:
+  - namespace.yaml
+  - postgres-configmap.yaml
+  - postgres-deployment.yaml
+  - postgres-service.yaml
+  - kafka.yaml
+  - configmap.yaml
+  - platform-deployment.yaml
+  - platform-service.yaml
+  - member-deployment.yaml
+  - member-service.yaml
+  - membership-deployment.yaml
+  - membership-service.yaml
+  - integration-deployment.yaml
+  - integration-service.yaml
+  - ingress.yaml

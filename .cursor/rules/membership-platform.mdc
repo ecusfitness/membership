@@ -1,0 +1,14 @@
+---
+description: Monorepo architecture, multi-tenancy, messaging, and deployment baseline
+alwaysApply: true
+---
+
+# Membership platform
+
+- **Monorepo**: `pnpm` workspaces; shared code in [`packages/shared`](packages/shared); each app under [`apps/`](apps/).
+- **Runtime**: Services target **Kubernetes** (see [`deploy/kubernetes`](deploy/kubernetes)). Do not reintroduce root `docker-compose.yaml` unless the team explicitly asks for a local compose stack.
+- **Messaging**: Use **Kafka** via `kafkajs` and topic names from `@membership/shared` (`EVENT_TOPICS`). Do not add NATS for new code.
+- **Multi-tenancy**: Every business query and write must be scoped by `tenantId` from the JWT (`TenantId` decorator / payload). Never trust client-supplied tenant id without matching the token.
+- **Databases**: One logical DB per service (URLs differ by service). `deploy/kubernetes` includes an **in-cluster Postgres** dev manifest; production uses **managed Postgres** (remove postgres manifests, patch secrets). Optional RLS scripts live under [`docker/rls`](docker/rls).
+- **Integration**: MyWellness stays behind the integration service; keep an anti-corruption boundary (no Technogym-specific types leaking into member/membership cores).
+- **Scope**: Match existing Nest/TypeORM style; avoid drive-by refactors and unrelated files. Do not edit user-managed plan files in `.cursor/plans/` unless asked.

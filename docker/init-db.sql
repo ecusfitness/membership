@@ -1,0 +1,4 @@
+CREATE DATABASE platform;
+CREATE DATABASE members;
+CREATE DATABASE memberships;
+CREATE DATABASE integration;

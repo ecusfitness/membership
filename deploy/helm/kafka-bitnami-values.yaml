@@ -1,0 +1,20 @@
+# Install into the same namespace as the app, e.g.:
+#   helm install membership-kafka oci://registry-1.docker.io/bitnamicharts/kafka \
+#     --namespace membership --create-namespace -f deploy/helm/kafka-bitnami-values.yaml
+#
+# Chart versions differ slightly; adjust keys if the chart rejects them. Goal: 1 broker, PLAINTEXT on 9092.
+fullnameOverride: membership-kafka
+controller:
+  replicaCount: 1
+  persistence:
+    enabled: true
+    size: 8Gi
+listeners:
+  client:
+    protocol: PLAINTEXT
+  controller:
+    protocol: PLAINTEXT
+  interbroker:
+    protocol: PLAINTEXT
+extraConfig: |
+  auto.create.topics.enable=true
