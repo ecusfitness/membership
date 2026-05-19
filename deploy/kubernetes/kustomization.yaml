@@ -41,4 +41,7 @@ resources:
   - membership-service.yaml
   - integration-deployment.yaml
   - integration-service.yaml
+  - admin-ui-deployment.yaml
+  - admin-ui-service.yaml
   - ingress.yaml
+  - admin-ui-ingress.yaml

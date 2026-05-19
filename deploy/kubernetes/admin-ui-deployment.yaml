@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-ui
+  namespace: membership
+  labels:
+    app: admin-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin-ui
+  template:
+    metadata:
+      labels:
+        app: admin-ui
+    spec:
+      containers:
+        - name: app
+          image: membership/admin-ui:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3004
+              name: http
+          env:
+            - name: PORT
+              value: "3004"
+            - name: NODE_ENV
+              value: "production"
+            # Service URLs — internal cluster DNS, never exposed to the browser
+            - name: PLATFORM_SERVICE_URL
+              value: "http://platform-service:3000"
+            - name: MEMBER_SERVICE_URL
+              value: "http://member-service:3001"
+            - name: MEMBERSHIP_SERVICE_URL
+              value: "http://membership-service:3002"
+            - name: INTEGRATION_SERVICE_URL
+              value: "http://integration-mywellness:3003"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi

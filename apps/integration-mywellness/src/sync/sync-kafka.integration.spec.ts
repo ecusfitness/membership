@@ -25,7 +25,7 @@ let brokers: string[];
 
 beforeAll(async () => {
   try {
-    kafkaContainer = await new KafkaContainer().start();
+    kafkaContainer = await new KafkaContainer('confluentinc/cp-kafka:7.4.3').start();
     brokers = [`${kafkaContainer.getHost()}:${kafkaContainer.getMappedPort(9093)}`];
   } catch (e) {
     console.warn('Docker not available, skipping Kafka integration tests:', String(e));

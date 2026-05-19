@@ -22,6 +22,9 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+# Use the legacy builder (buildx not available in this Docker setup)
+export DOCKER_BUILDKIT=0
+
 NS=membership
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -56,19 +59,34 @@ kubectl create namespace "${NS}" 2>/dev/null || true
 # ---- 3. Build Docker images -------------------------------------------------
 # cri-dockerd bridges Docker <-> k3s, so images built here are immediately
 # available to the kubelet — no colima nerdctl / ctr import needed.
-SERVICES=(
+# Backend NestJS services (single-stage builds)
+BACKEND_SERVICES=(
   platform-service
   member-service
   membership-service
   integration-mywellness
 )
 
-for svc in "${SERVICES[@]}"; do
+# All services for rollout restart / readiness waits
+SERVICES=(
+  platform-service
+  member-service
+  membership-service
+  integration-mywellness
+  admin-ui
+)
+
+for svc in "${BACKEND_SERVICES[@]}"; do
   img="membership/${svc}:latest"
   info "Building ${img}..."
   docker build -t "${img}" -f "apps/${svc}/Dockerfile" .
   info "Built ${img}"
 done
+
+# admin-ui — multi-stage Next.js build
+info "Building membership/admin-ui:latest (Next.js multi-stage)..."
+docker build -t "membership/admin-ui:latest" -f "apps/admin-ui/Dockerfile" .
+info "Built membership/admin-ui:latest"
 
 # ---- 4. Apply Kustomize manifests ------------------------------------------
 info "Applying Kubernetes manifests (Kafka, Postgres, services)..."
@@ -98,7 +116,11 @@ echo ""
 echo -e "${GREEN}All services are up!${NC}"
 kubectl -n "${NS}" get pods -o wide
 echo ""
+echo "Access:"
+echo "  Admin UI:     http://localhost  (via Ingress — admin-ui)"
+echo "  (or)          kubectl -n ${NS} port-forward svc/admin-ui 3004:3004"
+echo ""
 echo "Useful commands:"
 echo "  Logs:         kubectl -n ${NS} logs -f deployment/<service>"
-echo "  Port-forward: kubectl -n ${NS} port-forward deployment/platform-service 3000:3000"
+echo "  Port-forward: kubectl -n ${NS} port-forward svc/platform-service 3000:3000"
 echo "  All pods:     kubectl -n ${NS} get pods"
